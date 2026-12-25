@@ -5,7 +5,9 @@
         "appIDs": ["9L7B437J92.Wellness.WellnessFinal"],
         "components": [
           { "/": "/open", "comment": "Email buttons: open the app" },
-          { "/": "/open/*" }
+          { "/": "/open/*" },
+          { "/": "/invite", "comment": "A friend's invite: open it in the app" },
+          { "/": "/invite/*" }
         ]
       }
     ]

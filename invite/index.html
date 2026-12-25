@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>You’re invited to Lotara</title>
+  <meta name="description" content="A friend wants to train with you.">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#17121f">
+  <meta property="og:title" content="Train with me on Lotara">
+  <meta property="og:description" content="Same workout. Your own weights.">
+  <meta property="og:image" content="https://lotara.app/assets/images/lotara-share.png?v=8e84161e03">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <!-- A friend's invite (Round 112). With Lotara installed iOS opens the link in
+       the app and never loads this page; without it, this shows who sent what,
+       where to get Lotara, and the code to type afterwards. -->
+  <style>
+    :root { --t1: #f5f4f7; --t2: #a3a1aa; --lav: #cdbbef; }
+    * { box-sizing: border-box; }
+    html { background: #0d0a14; }
+    body { margin: 0; min-height: 100svh; display: flex; justify-content: center; color: var(--t1);
+           background: linear-gradient(#17121f, #0d0a14) no-repeat; -webkit-font-smoothing: antialiased;
+           font: 400 16.5px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Helvetica Neue", Arial, sans-serif; }
+    main { width: 100%; max-width: 420px; padding: max(56px, 9svh) 22px 48px; text-align: center; }
+    .face { width: 76px; height: 76px; margin: 0 auto 22px; border-radius: 50%; display: grid; place-items: center;
+            background: #ffffff10; box-shadow: inset 0 0 0 1px #ffffff24; }
+    h1, .face { font-family: ui-serif, "New York", Georgia, serif; font-weight: 400; }
+    .face { font-size: 36px; line-height: 1; }
+    /* Until the friend's name is known. */
+    .face img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+    h1 { margin: 0; font-size: 41px; line-height: 1.08; letter-spacing: -.4px; text-wrap: balance; overflow-wrap: anywhere; }
+    h1 span { color: var(--lav); display: block; }
+    .sub { margin: 10px 0 0; color: var(--t2); text-wrap: balance; }
+    .trio { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; height: 112px; margin: 22px 0 0; }
+    .trio:empty { display: none; }
+    .trio img { width: 100%; height: 112px; object-fit: contain; object-position: center bottom; }
+    .btn { display: grid; place-items: center; height: 56px; border-radius: 28px; font-size: 17px; font-weight: 500; text-decoration: none; }
+    .get { margin-top: 26px; background: var(--t1); color: #141119; }
+    .have { margin-top: 12px; color: var(--t1); background: #ffffff14; box-shadow: inset 0 0 0 1px #ffffff1a; }
+    .btn:focus-visible { outline: 2px solid var(--lav); outline-offset: 3px; }
+    .how { margin: 26px 0 0; font-size: 14.5px; color: var(--t2); }
+    .code { margin-top: 10px; font-size: 30px; font-weight: 500; letter-spacing: 1px; font-variant-numeric: tabular-nums; -webkit-user-select: all; user-select: all; }
+    main > * { transition: opacity .3s; }
+    .wait h1, .wait .face, .wait .sub { opacity: 0; }
+    @media (prefers-reduced-motion: reduce) { main > * { transition: none; } }
+  </style>
+</head>
+<body>
+  <main class="wait" id="page">
+    <div class="face" id="face" aria-hidden="true"><img src="/invite/art/lotara-face.webp" alt="" width="76" height="76"></div>
+    <h1 id="title">You’re invited<span>to Lotara.</span></h1>
+    <p class="sub" id="sub">A friend wants to train with you.</p>
+    <div class="trio" id="trio" aria-hidden="true"></div>
+    <a class="btn get" href="https://apps.apple.com/us/app/lotara/id6749601041">Get Lotara</a>
+    <a class="btn have" id="have" href="lotara://invite">I already have it</a>
+    <div id="after" hidden>
+      <p class="how">After installing, tap this link again,<br>or type this code in Lotara</p>
+      <div class="code" id="code"></div>
+    </div>
+  </main>
+  <script>
+    (function () {
+      var $ = function (id) { return document.getElementById(id); };
+      var code = (new URLSearchParams(location.search).get('c') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      var ready = function () { $('page').classList.remove('wait'); };
+      // Names come from other people: only ever set as text, never as HTML.
+      var title = function (first, second) {
+        $('title').textContent = first;
+        var s = document.createElement('span'); s.textContent = second; $('title').appendChild(s);
+      };
+      var ended = function () {
+        $('face').remove();
+        title('This invite', 'has ended.');
+        $('sub').textContent = 'Ask your friend for a new one. Links work for one person, for 7 days.';
+        $('after').hidden = true;
+        $('have').href = 'lotara://open';
+        ready();
+      };
+      if (code.length !== 6) return ended();
+      $('have').href = 'lotara://invite?c=' + code;
+      $('code').textContent = code.slice(0, 3) + ' ' + code.slice(3);
+      $('after').hidden = false;
+
+      var local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+      var url = local ? 'http://127.0.0.1:5001/demo-lotara/us-central1/friends'
+                      : 'https://us-central1-sample-firebase-ai-app-63f71.cloudfunctions.net/friends';
+      var words = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+      var slow = setTimeout(ready, 2500);
+      fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ data: { action: 'lookup', code: code } }) })
+        .then(function (r) { return r.json(); })
+        .then(function (r) {
+          clearTimeout(slow);
+          if (r.error) return r.error.status === 'NOT_FOUND' ? ended() : ready();
+          var who = r.result.name, w = r.result.workout;
+          $('face').textContent = Array.from(who)[0].toUpperCase();
+          if (w) {
+            title(who + ' sent you', w.name + '.');
+            $('sub').textContent = (words[w.count] || w.count) + (w.count === 1 ? ' exercise' : ' exercises') + ', about ' + w.minutes + ' minutes.';
+            w.lifts.forEach(function (id) {
+              var img = new Image(); img.alt = '';
+              img.onerror = function () { img.remove(); };
+              img.src = 'art/' + encodeURIComponent(id) + '.webp';
+              $('trio').appendChild(img);
+            });
+          } else {
+            title('Train with', who + '.');
+            $('sub').textContent = 'Send each other workouts. Your numbers stay yours.';
+          }
+          ready();
+        })
+        .catch(function () { clearTimeout(slow); ready(); });
+    })();
+  </script>
+</body>
+</html>
